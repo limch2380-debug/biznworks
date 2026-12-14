@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import {
     IconX, IconKey, IconSend, IconUser, IconPhone, IconCalendar, IconCreditCard,
     IconDashboard, IconActivity, IconDownload, IconUpload, IconSave,
-    IconCheck, IconPlus, IconMinus, IconTrash, IconAlert
+    IconCheck, IconPlus, IconMinus, IconTrash, IconAlert, IconEdit
 } from './Icons';
 
 const initialDataMap = {
@@ -179,10 +179,16 @@ const MainDashboard = () => {
     }, []);
 
     const handleSaveRoom = useCallback((local) => {
-        setRooms(prev => prev.map(r => r.id === local.id ? { ...local } : r));
+        const name = local.name.trim();
+        if (!name) { alert('호실 이름을 입력해주세요.'); return; }
+        if (rooms.some(r => r.id !== local.id && r.name === name)) {
+            alert(`'${name}' 이름이 이미 있습니다. 다른 이름을 입력해주세요.`);
+            return;
+        }
+        setRooms(prev => prev.map(r => r.id === local.id ? { ...local, name } : r));
         setSelectedRoom(null);
         showToast('저장 완료!');
-    }, []);
+    }, [rooms]);
 
     const renderRoom = (room) => {
         const isFiltered = filter === 'all' ? true : filter === 'occupied' ? room.occupied : !room.occupied;
@@ -220,7 +226,11 @@ const MainDashboard = () => {
                 <button onClick={() => setSelectedRoom(null)} style={{ alignSelf: 'flex-end', background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer' }}><IconX size={24} /></button>
                 <div style={{ marginBottom: '40px' }}>
                     <p style={{ color: '#00ffaa', fontSize: '10px', fontWeight: 'bold' }}>{room.type} UNIT</p>
-                    <h2 style={{ fontSize: '32px', color: 'white', fontWeight: '900' }}>{room.name}</h2>
+                    <h2 style={{ fontSize: '32px', color: 'white', fontWeight: '900' }}>{local.name.trim() || room.name}</h2>
+                </div>
+                <div className="input-group">
+                    <label><IconEdit size={10} /> 호실 이름</label>
+                    <input value={local.name} onChange={e => setLocal({ ...local, name: e.target.value })} placeholder={room.name} maxLength={20} />
                 </div>
                 <div className="input-group">
                     <label><IconUser size={10} /> 입주사 정보 / 비고</label>
